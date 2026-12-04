@@ -91,8 +91,6 @@ def draw_panel(
 
 
 def main() -> None:
-    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-
     fig = plt.figure(figsize=(3.32, 2.04))
     gs = fig.add_gridspec(2, 3, height_ratios=[1.26, 0.84], hspace=0.02, wspace=0.10)
 

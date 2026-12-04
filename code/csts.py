@@ -211,7 +211,7 @@ class BaseAgent:
         return float(Z.min()) if Z.size else float("inf")
 
     def stopping_check(self):
-        """Cycle stopping rule (Theorem 2). Returns (should_stop, recommended)."""
+        """Cycle stopping check. Returns (should_stop, recommended)."""
         mu_h = self.mu_hat()
         sigma_hat = best_matching_masked(mu_h, self.mask)
         # Relabel so sigma_hat is the diagonal of the column-permuted matrix.
@@ -264,7 +264,7 @@ class CSTSAgent(BaseAgent):
     """Cycle-Separated Track-and-Stop.
 
     Sampling: track the empirical solution of the cycle game.
-    Stopping: cycle certificate (Theorem 2 of main paper).
+    Stopping: cycle certificate.
     """
 
     def __init__(self, n, delta, **kw):
@@ -383,7 +383,7 @@ class ACTSAgent(BaseAgent):
     worst cycle in C(M_hat); augments A_t if violated.
 
     Separation oracle (brute force): exact enumeration over C(M_hat).
-    The polynomial-time Dinkelbach approximate oracle (Theorem of main paper)
+    The polynomial-time Dinkelbach approximate oracle (Proposition 6(a) of main paper)
     is implementable as a drop-in replacement; we use brute force here for
     correctness verification on instances where enumeration is tractable.
     """

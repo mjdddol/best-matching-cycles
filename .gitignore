@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+results/
+results_*/
+figs_*/
 .DS_Store
-code/certified/results/
-code/results*/

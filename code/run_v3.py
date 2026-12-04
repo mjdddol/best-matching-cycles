@@ -1,23 +1,24 @@
-"""Full experiment sweep for v3.
-
-Produces JSON files in results_v3/ and figures in figs_v3/.
+"""Synthetic experiment sweep (E1-E10).
 
 Experiments:
-  E1 — gap scan on K_{4,4} single-cycle, all 5 algorithms
-  E2 — delta scaling on K_{4,4} single-cycle
-  E3 — multi-cycle disjoint K_{4,4}
-  E4 — irrelevant uncertain edges K_{4,4}
-  E5 — multi-cycle TRAP K_{6,6} (paper's novelty experiment)
-  E6 — long-binding-cycle K_{6,6} cycle_len=6
-  E7 — sparse bipartite n=8, p=0.5
-  E8 — n-scaling: K_{5,5}, K_{6,6}, K_{8,8} on fixed single-cycle instance
-  E9 — T*_action vs T*_cyc empirical equality scatter on 60 random instances
-  E10 — allocation convergence on K_{4,4} single-cycle for CSTS, Uniform, EdgeUniform
+  E1  - gap scan on K_{4,4} single-cycle
+  E2  - delta scaling on K_{4,4} single-cycle
+  E3  - multi-cycle disjoint K_{4,4}
+  E4  - irrelevant uncertain edges K_{4,4}
+  E5  - multi-cycle trap K_{6,6}
+  E6  - long binding cycle K_{6,6} (cycle_len=6)
+  E7  - sparse bipartite n=8, p=0.5
+  E8  - n-scaling: K_{5,5}, K_{6,6}, K_{8,8}
+  E9  - T*_action vs T*_cyc equality check on random instances
+  E10 - allocation convergence on K_{4,4} single-cycle
 """
 
 import argparse
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import time
 import numpy as np
 
@@ -253,7 +254,7 @@ def E10_allocation_convergence(outdir, seeds=4):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--outdir", default="results_v3")
+    parser.add_argument("--outdir", default="results")
     parser.add_argument("--which", nargs="+", default=["all"])
     parser.add_argument("--seeds", type=int, default=None,
                         help="Override seed count for all experiments.")

@@ -1,24 +1,30 @@
-"""Specialized exact scaling on the banded sparse family.
+"""Specialized exact scaling on the banded sparse family (Proposition 4, Table A16).
 
 The banded graph has diagonal edges and adjacent swaps
     (i,i+1), (i+1,i), i=0,...,n-2.
-Perfect matchings are monomer-domino tilings of a path.  This script uses the
-corresponding O(n) dynamic program instead of a dense Hungarian call.  The
-stopping rule is the same cycle certificate as in the paper, specialized to
-the n-1 adjacent alternating 2-cycles.
+Perfect matchings are monomer-domino tilings of a path, solved in O(n) via
+dynamic programming; stopping evaluates the full alternating-cycle class
+C(M_hat) of the empirical best matching M_hat.
 """
 
 import argparse
 import json
 import math
 import os
+import sys
 import time
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from csts import beta_threshold
 from oracles import enumerate_directed_cycles_on, cycle_edges
-from phase5_banded_exact import log10_fib_matchings
+
+
+def log10_fib_matchings(n):
+    phi = (1.0 + np.sqrt(5.0)) / 2.0
+    return float((n + 1) * np.log10(phi) - 0.5 * np.log10(5.0))
 
 
 def _banded_mask(n):
@@ -53,7 +59,7 @@ def _edge_muN(a, s, md, mu, mw, n_diag, n_up, n_down, eps=1e-12):
     return -1e9, eps  # non-banded edge (never in an alternating cycle here)
 
 
-BANDED_TSTAR = 66.77484
+BANDED_TSTAR = 64.7599
 
 
 def banded_means(n, gap=0.6, baseline=0.5):
@@ -233,9 +239,9 @@ def main():
     import sys as _sys
     _sys.setrecursionlimit(50000)  # long alternating cycles at n=1000 (DFS depth ~ n)
     p = argparse.ArgumentParser()
-    p.add_argument("--outdir", default="experiments/results_v3")
+    p.add_argument("--outdir", default="results")
     p.add_argument("--ns", nargs="+", type=int, default=[200, 500, 1000])
-    p.add_argument("--seeds", type=int, default=3)
+    p.add_argument("--seeds", type=int, default=5)
     p.add_argument("--delta", type=float, default=0.05)
     p.add_argument("--max_steps", type=int, default=20000)
     args = p.parse_args()

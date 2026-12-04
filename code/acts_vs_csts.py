@@ -1,44 +1,26 @@
 """ACTS vs full CSTS on real-derived instances (reviewer/mentor/movielens/bidding).
 
-Two complementary parts, both on the CURRENT released instances:
-
-(A) Offline certificate compression (the ACTS proposal principle = column
-    generation). Starting from a single cycle, repeatedly (i) solve the game
-    restricted to the current active set, (ii) find the most-violated cycle over
-    the FULL class at that allocation, (iii) add it if new; stop when the worst
-    full cycle is already active. At convergence the restricted optimum equals
-    the full-game optimum (column-generation certificate). We report the final
-    active-set size |A| and the objective ratio
-        min_{C in full} phi_C(q_A) / max_q min_{C in full} phi_C(q),
-    i.e. ACTS's small-support allocation evaluated on the entire cycle class.
-    This connects Theorem 7 (a <= dim+1 certificate exists) to Algorithm 2
-    (the active-set search finds it).
-
-(B) Online ACTS vs full CSTS. Both run to termination, 20 seeds, game_iter=400,
-    seeds passed to env and agent (reproducible). We report tau, correctness,
-    wall-clock, and the max / terminal active-set size over each run.
-
-Separation here is exact brute force (correctness verification); the polynomial
-Dinkelbach oracle of the main paper is a drop-in replacement.
+(A) Offline active-set (column-generation) compression connecting Theorem 6
+    (<= dim P(G) + 1 optimal dual support) to Algorithm 2.
+(B) Online ACTS vs full CSTS over 20 seeds (game_iter=400).
 """
 
 import argparse
 import json
 import os
+import sys
 import time
 
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+DERIVED_DIR = os.path.join(os.path.dirname(HERE), "derived_instances")
 
 from csts import (CSTSAgent, ACTSAgent, BipartiteMatchingEnv,
                   best_matching_masked)
 from oracles import (solve_cycle_game_vec, build_cycle_incidence,
                      project_to_polytope)
-from phase12_goldstandard_review import goldstandard_instance
-from phase6_mentor_matching import mentor_instance
-from phase7_movielens_assignment import movielens_instance
-from phase11_paper_bidding import paper_bidding_instance
-
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def full_phi(mu_rel, q_rel, S, A):
@@ -138,24 +120,11 @@ def online_compare(mu, mask, delta=0.05, seeds=20, cap=200000, game_iter=400):
 
 
 def load_instances(which):
+    names = ["reviewer", "mentor", "movielens", "bidding"] if which == "all" else [which]
     inst = {}
-    if which in ("all", "reviewer"):
-        pred = os.path.join(HERE, "data_external",
-                            "goldstandard-reviewer-paper-match", "predictions",
-                            "spector2_all_d_20_4_ta_max.json")
-        inst["reviewer"] = goldstandard_instance(pred, n=40, top_k=2)[:2]
-    if which in ("all", "mentor"):
-        inst["mentor"] = mentor_instance(
-            os.path.join(HERE, "data", "mentor_mentee_Data.xlsx"),
-            n=24, top_k=3, scenario=3)[:2]
-    if which in ("all", "movielens"):
-        inst["movielens"] = movielens_instance(
-            os.path.join(HERE, "data", "movielens", "ml-latest-small",
-                         "ratings.csv"), n=60, top_k=2, pool=250)[:2]
-    if which in ("all", "bidding"):
-        inst["bidding"] = paper_bidding_instance(
-            os.path.join(HERE, "data_external", "malicious_bidding_dataset"),
-            n=28, top_k=2)[:2]
+    for name in names:
+        d = np.load(os.path.join(DERIVED_DIR, f"{name}.npz"))
+        inst[name] = (d["mu"], d["mask"].astype(bool))
     return inst
 
 

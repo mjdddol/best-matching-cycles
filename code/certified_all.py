@@ -1,13 +1,9 @@
-"""Certified vs practical boundary on all representative instances, high seed count.
+"""Certified vs practical boundary comparison on representative instances.
 
-For each representative instance we run, under identical allocation logic:
-  - CSTS-practical : union-bound practical boundary beta_op (main tables)
-  - CSTS-certified : self-normalized certified boundary beta_SN (Theorem 4 guarantee)
+Compares:
+  - CSTS-practical : local-cardinality practical boundary
+  - CSTS-certified : self-normalized certified boundary (Lemma 2 and Theorem 3)
   - Action TaS     : action-level Track-and-Stop (where enumeration is feasible)
-
-Reports mean +/- SEM and median [IQR] over many seeds, plus per-seed taus and
-correctness. Every number is measured; nothing is fabricated. Provenance JSON is
-written incrementally to results_certified/certified_all.json.
 """
 import sys, os, json
 import numpy as np
@@ -15,14 +11,27 @@ from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "verification"))
+DERIVED_DIR = os.path.join(os.path.dirname(HERE), "derived_instances")
 
-from csts import CSTSAgent, ActionTaSAgent, BipartiteMatchingEnv
+from csts import CSTSAgent, ActionTaSAgent, BipartiteMatchingEnv, best_matching_masked
 from instances import (single_cycle_instance, multi_cycle_trap_instance,
                        sparse_bipartite_instance)
-from certified_beta_run import CSTSAgentSN
-from phase12_goldstandard_review import goldstandard_instance
-from phase6_mentor_matching import mentor_instance
+
+
+class CSTSAgentSN(CSTSAgent):
+    """CSTS with the certified self-normalized stopping boundary (Lemma 2)."""
+    def stopping_check(self):
+        mu_h = self.mu_hat()
+        sigma_hat = best_matching_masked(mu_h, self.mask)
+        col_order = np.array(sigma_hat, dtype=int)
+        if len(self._filter_cycles(col_order)) == 0 and len(self.cycles_canon) > 0:
+            return False, sigma_hat
+        Nvals = self.N.reshape(-1) if self.mask is None else self.N[self.mask]
+        Nmin = max(float(np.min(Nvals)), 1.0)
+        D_t = 0.5 * float(np.sum(np.log1p(Nvals)))
+        beta_sn = (1.0 + 1.0 / Nmin) * (np.log(1.0 / self.delta) + D_t)
+        Z_min = self._zmin(col_order, mu_h)
+        return (Z_min >= beta_sn), sigma_hat
 
 OUT = os.path.join(HERE, "results_certified", "certified_all.json")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -103,17 +112,13 @@ if __name__ == "__main__":
     run_instance("sparse n8", mu, mask, [PRACT, CERT],
                  seeds=args.seeds_sparse, max_steps=90000)
 
-    # real benchmarks: ActionTaS infeasible
-    pred = os.path.join(HERE, "data_external",
-                        "goldstandard-reviewer-paper-match", "predictions",
-                        "spector2_all_d_20_4_ta_max.json")
-    mu, mask, _, _ = goldstandard_instance(pred, n=40, top_k=2)
-    run_instance("reviewer n40", mu, mask, [PRACT, CERT],
+    # real-derived benchmarks from derived_instances/
+    rev = np.load(os.path.join(DERIVED_DIR, "reviewer.npz"))
+    run_instance("reviewer n40", rev["mu"], rev["mask"].astype(bool), [PRACT, CERT],
                  seeds=args.seeds_real, max_steps=60000)
 
-    mentor_path = os.path.join(HERE, "data", "mentor_mentee_Data.xlsx")
-    mu, mask, _, _ = mentor_instance(mentor_path, n=24, top_k=3, scenario=3)
-    run_instance("mentor n24", mu, mask, [PRACT, CERT],
+    men = np.load(os.path.join(DERIVED_DIR, "mentor.npz"))
+    run_instance("mentor n24", men["mu"], men["mask"].astype(bool), [PRACT, CERT],
                  seeds=args.seeds_real, max_steps=60000)
 
     print("\nALL DONE ->", OUT, flush=True)

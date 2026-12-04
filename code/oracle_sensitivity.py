@@ -1,26 +1,24 @@
-"""Oracle-budget sensitivity for the cycle-game solver (reviewer P1-1).
+"""Oracle-budget sensitivity for the cycle-game solver (Table A5).
 
-For each representative instance and a range of projected-gradient iteration
-budgets, report (a) the achieved game objective max_q min_C phi_C(q) relative to
-a high-budget reference (convergence ratio), and (b) the resulting practical
-stopping time tau. Shows that the fixed budget used in the main runs already
-attains near-reference objective and stable tau, so results do not hinge on the
-solver iteration count. This directly addresses the 8102-cycle reviewer instance
-where under-convergence had been a risk.
+Reports (a) achieved game objective max_q min_C phi_C(q) relative to a
+2000-iteration reference, and (b) practical stopping time tau across
+projected-subgradient budgets {40, 80, 160, 400}.
 """
 import sys, os, json, time
 import numpy as np
 from multiprocessing import Pool
-sys.path.insert(0, '.')
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+DERIVED_DIR = os.path.join(os.path.dirname(HERE), "derived_instances")
+
 from csts import (CSTSAgent, BipartiteMatchingEnv, best_matching_masked,
                   cycle_edges)
 from oracles import build_cycle_incidence, solve_cycle_game_vec
 from instances import single_cycle_instance, multi_cycle_trap_instance
-from phase12_goldstandard_review import goldstandard_instance
-from phase6_mentor_matching import mentor_instance
 
 np.seterr(all="ignore")
-OUT = os.path.join("results_certified", "oracle_sensitivity.json")
+OUT = os.path.join("results", "oracle_sensitivity.json")
 ITERS = [40, 80, 160, 400]
 REF_ITER = 2000
 
@@ -81,17 +79,15 @@ def run(name, mu, mask, seeds):
 
 
 if __name__ == "__main__":
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out = {}
     mu, mask = single_cycle_instance(n=4, gap=0.6)
     out["single K44"] = run("single", mu, mask, 20)
     mu, mask = multi_cycle_trap_instance(n=6, gap_short=0.5, gap_long=2.0)
     out["trap K66"] = run("trap", mu, mask, 20)
-    pred = os.path.join("data_external", "goldstandard-reviewer-paper-match",
-                        "predictions", "spector2_all_d_20_4_ta_max.json")
-    mu, mask, _, _ = goldstandard_instance(pred, n=40, top_k=2)
-    out["reviewer n40"] = run("reviewer", mu, mask, 20)
-    mu, mask, _, _ = mentor_instance(os.path.join("data", "mentor_mentee_Data.xlsx"),
-                                     n=24, top_k=3, scenario=3)
-    out["mentor n24"] = run("mentor", mu, mask, 20)
+    rev = np.load(os.path.join(DERIVED_DIR, "reviewer.npz"))
+    out["reviewer n40"] = run("reviewer", rev["mu"], rev["mask"].astype(bool), 20)
+    men = np.load(os.path.join(DERIVED_DIR, "mentor.npz"))
+    out["mentor n24"] = run("mentor", men["mu"], men["mask"].astype(bool), 20)
     json.dump(out, open(OUT, "w"), indent=2)
     print("saved", OUT, flush=True)
