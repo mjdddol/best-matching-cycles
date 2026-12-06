@@ -206,6 +206,14 @@ def main() -> None:
     out_pdf = OUT_DIR / "fig1_conceptual.pdf"
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
+    import shutil, subprocess
+    if shutil.which("gs"):
+        tmp_pdf = out_pdf.with_suffix(".outlined.pdf")
+        subprocess.run(
+            ["gs", "-q", "-o", str(tmp_pdf), "-dNoOutputFonts", "-dCompatibilityLevel=1.4", "-sDEVICE=pdfwrite", str(out_pdf)],
+            check=True,
+        )
+        tmp_pdf.replace(out_pdf)
     print(f"Saved {out_pdf}")
 
 
