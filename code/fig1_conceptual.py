@@ -134,7 +134,7 @@ def main() -> None:
         loc="center",
         ncol=2,
         frameon=False,
-        bbox_to_anchor=(0.50, 0.475),
+        bbox_to_anchor=(0.50, 0.468),
         fontsize=7.5,
         handlelength=2.1,
         columnspacing=1.8,
@@ -190,7 +190,7 @@ def main() -> None:
 
     fig.text(
         0.50,
-        0.375,
+        0.328,
         r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$",
         ha="center",
         va="bottom",
