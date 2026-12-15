@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate Figure 1: alternating-cycle decomposition and KL bar chart."""
+"""Generate camera-ready Figure 1: alternating-cycle decomposition and KL bar chart.
+
+Monochrome, grayscale-safe vector figure matching AAAI-27 column width (3.32 in),
+with generous whitespace, pure graphical panels (three bipartite matching diagrams +
+one clean horizontal bar chart), and vector-outlined glyphs for AAAI compliance.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,8 +23,8 @@ plt.rcParams.update({
     "font.family": "serif",
     "mathtext.fontset": "stix",
     "font.serif": ["STIXGeneral", "Liberation Serif", "DejaVu Serif"],
-    "font.size": 8.2,
-    "axes.titlesize": 8.2,
+    "font.size": 8.3,
+    "axes.titlesize": 8.3,
 })
 
 OUT_DIR = Path.cwd()
@@ -41,7 +46,7 @@ def draw_panel(
     left_x, right_x = 0.0, 1.05
     y = np.array([0.92, 0.63, 0.31, 0.02])
 
-    ALT_GRAY = "0.42"
+    ALT_GRAY = "0.45"
     DASH = (0, (3.5, 1.8))
 
     if shade_top:
@@ -51,14 +56,14 @@ def draw_panel(
             0.43,
             boxstyle="round,pad=0.02,rounding_size=0.06",
             facecolor="0.93",
-            edgecolor="0.62",
+            edgecolor="0.65",
             linewidth=0.7,
             zorder=0,
         )
         ax.add_patch(box)
 
     for i, j in [(0, 1), (1, 0), (2, 3), (3, 2)]:
-        ax.plot([left_x, right_x], [y[i], y[j]], color="0.84", lw=0.65, zorder=1)
+        ax.plot([left_x, right_x], [y[i], y[j]], color="0.85", lw=0.65, zorder=1)
 
     for i, j in mstar_edges:
         ax.plot([left_x, right_x], [y[i], y[j]], color="black", lw=1.65, zorder=2)
@@ -68,32 +73,32 @@ def draw_panel(
 
     for i, j, sign in highlight_cycle:
         if sign == +1:
-            ax.plot([left_x, right_x], [y[i], y[j]], color="black", lw=2.3, zorder=3.5)
+            ax.plot([left_x, right_x], [y[i], y[j]], color="black", lw=2.25, zorder=3.5)
         else:
-            ax.plot([left_x, right_x], [y[i], y[j]], color="0.20", lw=1.9, linestyle=(0, (4.2, 1.8)), zorder=3.5)
+            ax.plot([left_x, right_x], [y[i], y[j]], color="0.22", lw=1.85, linestyle=(0, (4.2, 1.8)), zorder=3.5)
 
     for idx in range(4):
         ax.add_patch(Circle((left_x, y[idx]), 0.042, color="black", zorder=4))
         ax.add_patch(Circle((right_x, y[idx]), 0.042, color="black", zorder=4))
-        ax.text(left_x - 0.13, y[idx], rf"$\ell_{idx+1}$", ha="right", va="center", fontsize=7.8)
-        ax.text(right_x + 0.13, y[idx], rf"$r_{idx+1}$", ha="left", va="center", fontsize=7.8)
+        ax.text(left_x - 0.13, y[idx], rf"$\ell_{idx+1}$", ha="right", va="center", fontsize=7.9)
+        ax.text(right_x + 0.13, y[idx], rf"$r_{idx+1}$", ha="left", va="center", fontsize=7.9)
 
     if block_labels:
         ax.text(0.525, 1.00, r"$C_1\ (\Delta_1=1)$", ha="center", va="bottom", fontsize=7.3, color="0.12")
         ax.text(0.525, 0.39, r"$C_2\ (\Delta_2=3)$", ha="center", va="bottom", fontsize=7.3, color="0.32")
 
     ax.set_xlim(-0.36, 1.42)
-    ax.set_ylim(-0.22, 1.18)
+    ax.set_ylim(-0.26, 1.18)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(title, fontsize=8.1, pad=2.5, fontweight="bold")
+    ax.set_title(title, fontsize=8.2, pad=3.0, fontweight="bold")
     if subtitle:
-        ax.text(0.525, -0.02, subtitle, ha="center", va="top", fontsize=7.3, color="0.15")
+        ax.text(0.525, -0.14, subtitle, ha="center", va="top", fontsize=7.5, color="0.18")
 
 
 def main() -> None:
-    fig = plt.figure(figsize=(3.32, 1.66))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 0.85], hspace=0.28, wspace=0.10)
+    fig = plt.figure(figsize=(3.32, 2.08))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.22, 0.88], hspace=0.34, wspace=0.10)
 
     mstar = [(i, i) for i in range(4)]
 
@@ -122,77 +127,79 @@ def main() -> None:
 
     legend_handles = [
         Line2D([0], [0], color="black", lw=1.65, label=r"$M^{\star}$ edge"),
-        Line2D([0], [0], color="0.42", lw=1.45, linestyle=(0, (3.5, 1.8)), label=r"swapped edge"),
+        Line2D([0], [0], color="0.45", lw=1.45, linestyle=(0, (3.5, 1.8)), label=r"swapped edge"),
     ]
     fig.legend(
         handles=legend_handles,
         loc="center",
         ncol=2,
         frameon=False,
-        bbox_to_anchor=(0.52, 0.455),
-        fontsize=7.3,
-        handlelength=2.0,
-        columnspacing=1.6,
+        bbox_to_anchor=(0.50, 0.475),
+        fontsize=7.5,
+        handlelength=2.1,
+        columnspacing=1.8,
     )
 
+    # Panel (d): clean minimalist horizontal bar chart (zero table lines, zero chartjunk)
     ax_bar = fig.add_subplot(gs[1, :])
     pos_box = ax_bar.get_position()
-    ax_bar.set_position([pos_box.x0 + 0.23, pos_box.y0 + 0.03, pos_box.width - 0.25, pos_box.height - 0.12])
+    ax_bar.set_position([pos_box.x0 + 0.26, pos_box.y0 + 0.02, pos_box.width - 0.28, pos_box.height - 0.10])
 
-    labels = [r"Flip $C_1$ only", r"Flip $C_1$ & $C_2$", r"Flip $C_2$ only"]
+    labels = [r"Cycle $C_1$ only", r"Rival $M$ ($C_1, C_2$)", r"Cycle $C_2$ only"]
     values = [1 / 16, 1 / 2, 9 / 16]
-    annots = [
-        r"$\mathbf{1/16}$ ($\Delta{=}1, V{=}8$; hardest)",
-        r"$1/2$ ($\Delta{=}4, V{=}16$)",
-        r"$9/16$ ($\Delta{=}3, V{=}8$)",
+    val_labels = [
+        r"$\mathbf{1/16}$  ($\Delta{=}1,\ V{=}8$)",
+        r"$1/2$  ($\Delta{=}4,\ V{=}16$)",
+        r"$9/16$  ($\Delta{=}3,\ V{=}8$)",
     ]
-    colors = ["0.08", "0.62", "0.62"]
-    edges = ["black", "0.38", "0.38"]
+    colors = ["0.10", "0.70", "0.70"]
+    edges = ["black", "0.45", "0.45"]
 
-    y_pos = np.arange(len(labels))
-    ax_bar.barh(y_pos, values, height=0.52, color=colors, edgecolor=edges, linewidth=0.6, zorder=3)
+    y_pos = np.array([0.0, 1.0, 2.0])
+    ax_bar.barh(y_pos, values, height=0.48, color=colors, edgecolor=edges, linewidth=0.6, zorder=3)
     ax_bar.set_yticks(y_pos)
-    ax_bar.set_yticklabels(labels, fontsize=7.3)
-    ax_bar.set_ylim(2.50, -0.55)
+    ax_bar.set_yticklabels(labels, fontsize=7.5)
+    ax_bar.set_ylim(2.65, -0.65)
     for tick_lbl, is_first in zip(ax_bar.get_yticklabels(), [True, False, False]):
         if is_first:
             tick_lbl.set_fontweight("bold")
 
-    ax_bar.set_xlim(0.0, 1.0)
-    ax_bar.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_bar.set_xticklabels(["0", "0.2", "0.4", "0.6", "0.8", "1.0"], fontsize=6.9)
-    ax_bar.tick_params(axis="x", length=2.4, width=0.6, pad=1.5)
-    ax_bar.tick_params(axis="y", length=0, pad=4)
-    ax_bar.grid(axis="x", linestyle=":", linewidth=0.5, color="0.80", zorder=0)
+    ax_bar.set_xlim(0.0, 1.02)
+    ax_bar.set_xticks([0.0, 0.25, 0.50, 0.75, 1.00])
+    ax_bar.set_xticklabels(["0", "1/4", "1/2", "3/4", "1"], fontsize=7.0, color="0.25")
+    ax_bar.tick_params(axis="x", length=2.4, width=0.6, pad=2.0, colors="0.25")
+    ax_bar.tick_params(axis="y", length=0, pad=6)
 
     ax_bar.spines["top"].set_visible(False)
     ax_bar.spines["right"].set_visible(False)
-    ax_bar.spines["left"].set_linewidth(0.7)
-    ax_bar.spines["bottom"].set_linewidth(0.7)
+    ax_bar.spines["left"].set_linewidth(0.75)
+    ax_bar.spines["left"].set_color("0.15")
+    ax_bar.spines["bottom"].set_linewidth(0.75)
+    ax_bar.spines["bottom"].set_color("0.25")
 
-    for yp, val, txt, is_min in zip(y_pos, values, annots, [True, False, False]):
+    for yp, val, txt, is_min in zip(y_pos, values, val_labels, [True, False, False]):
         ax_bar.text(
-            val + 0.02,
+            val + 0.022,
             yp,
             txt,
             va="center",
             ha="left",
-            fontsize=7.0,
-            color="black" if is_min else "0.18",
+            fontsize=7.3,
+            color="black" if is_min else "0.22",
         )
 
     fig.text(
         0.50,
-        0.345,
-        r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$ (smaller = harder)",
+        0.375,
+        r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$",
         ha="center",
         va="bottom",
-        fontsize=7.8,
+        fontsize=8.0,
         fontweight="bold",
     )
 
     out_pdf = OUT_DIR / "fig1_conceptual.pdf"
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
 
     if shutil.which("gs"):
