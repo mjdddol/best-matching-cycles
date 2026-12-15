@@ -92,8 +92,8 @@ def draw_panel(
 
 
 def main() -> None:
-    fig = plt.figure(figsize=(3.32, 1.79))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 0.88], hspace=0.36, wspace=0.10)
+    fig = plt.figure(figsize=(3.32, 1.66))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 0.85], hspace=0.28, wspace=0.10)
 
     mstar = [(i, i) for i in range(4)]
 
@@ -129,7 +129,7 @@ def main() -> None:
         loc="center",
         ncol=2,
         frameon=False,
-        bbox_to_anchor=(0.52, 0.485),
+        bbox_to_anchor=(0.52, 0.470),
         fontsize=7.3,
         handlelength=2.0,
         columnspacing=1.6,
@@ -183,7 +183,7 @@ def main() -> None:
 
     fig.text(
         0.50,
-        0.370,
+        0.355,
         r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$ (smaller = harder)",
         ha="center",
         va="bottom",
