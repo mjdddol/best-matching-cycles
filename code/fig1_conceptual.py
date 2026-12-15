@@ -88,7 +88,7 @@ def draw_panel(
     ax.axis("off")
     ax.set_title(title, fontsize=8.1, pad=2.5, fontweight="bold")
     if subtitle:
-        ax.text(0.525, -0.06, subtitle, ha="center", va="top", fontsize=7.3, color="0.15")
+        ax.text(0.525, -0.02, subtitle, ha="center", va="top", fontsize=7.3, color="0.15")
 
 
 def main() -> None:
@@ -129,7 +129,7 @@ def main() -> None:
         loc="center",
         ncol=2,
         frameon=False,
-        bbox_to_anchor=(0.52, 0.470),
+        bbox_to_anchor=(0.52, 0.455),
         fontsize=7.3,
         handlelength=2.0,
         columnspacing=1.6,
@@ -183,7 +183,7 @@ def main() -> None:
 
     fig.text(
         0.50,
-        0.355,
+        0.345,
         r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$ (smaller = harder)",
         ha="center",
         va="bottom",
