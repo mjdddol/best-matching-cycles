@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate Figure 1: alternating-cycle decomposition and KL cost reduction."""
+"""Generate Figure 1: alternating-cycle decomposition and KL bar chart."""
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import subprocess
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -16,8 +18,8 @@ plt.rcParams.update({
     "font.family": "serif",
     "mathtext.fontset": "stix",
     "font.serif": ["STIXGeneral", "Liberation Serif", "DejaVu Serif"],
-    "font.size": 8.4,
-    "axes.titlesize": 8.4,
+    "font.size": 8.2,
+    "axes.titlesize": 8.2,
 })
 
 OUT_DIR = Path.cwd()
@@ -55,7 +57,6 @@ def draw_panel(
         )
         ax.add_patch(box)
 
-    # Allowed off-diagonal edges inside each 2x2 block
     for i, j in [(0, 1), (1, 0), (2, 3), (3, 2)]:
         ax.plot([left_x, right_x], [y[i], y[j]], color="0.84", lw=0.65, zorder=1)
 
@@ -74,25 +75,25 @@ def draw_panel(
     for idx in range(4):
         ax.add_patch(Circle((left_x, y[idx]), 0.042, color="black", zorder=4))
         ax.add_patch(Circle((right_x, y[idx]), 0.042, color="black", zorder=4))
-        ax.text(left_x - 0.13, y[idx], rf"$\ell_{idx+1}$", ha="right", va="center", fontsize=7.9)
-        ax.text(right_x + 0.13, y[idx], rf"$r_{idx+1}$", ha="left", va="center", fontsize=7.9)
+        ax.text(left_x - 0.13, y[idx], rf"$\ell_{idx+1}$", ha="right", va="center", fontsize=7.8)
+        ax.text(right_x + 0.13, y[idx], rf"$r_{idx+1}$", ha="left", va="center", fontsize=7.8)
 
     if block_labels:
-        ax.text(0.525, 1.00, r"$C_1\ (\Delta_1=1)$", ha="center", va="bottom", fontsize=7.4, color="0.12")
-        ax.text(0.525, 0.39, r"$C_2\ (\Delta_2=3)$", ha="center", va="bottom", fontsize=7.4, color="0.32")
+        ax.text(0.525, 1.00, r"$C_1\ (\Delta_1=1)$", ha="center", va="bottom", fontsize=7.3, color="0.12")
+        ax.text(0.525, 0.39, r"$C_2\ (\Delta_2=3)$", ha="center", va="bottom", fontsize=7.3, color="0.32")
 
     ax.set_xlim(-0.36, 1.42)
     ax.set_ylim(-0.22, 1.18)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(title, fontsize=8.3, pad=3, fontweight="bold")
+    ax.set_title(title, fontsize=8.1, pad=2.5, fontweight="bold")
     if subtitle:
-        ax.text(0.525, -0.11, subtitle, ha="center", va="top", fontsize=7.6, color="0.15")
+        ax.text(0.525, -0.06, subtitle, ha="center", va="top", fontsize=7.3, color="0.15")
 
 
 def main() -> None:
-    fig = plt.figure(figsize=(3.32, 2.04))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.26, 0.84], hspace=0.02, wspace=0.10)
+    fig = plt.figure(figsize=(3.32, 1.79))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 0.88], hspace=0.36, wspace=0.10)
 
     mstar = [(i, i) for i in range(4)]
 
@@ -119,94 +120,81 @@ def main() -> None:
         subtitle=r"hardest confusion",
     )
 
-    # Bottom panel: clean legend strip + mini comparison table
-    ax_bar = fig.add_subplot(gs[1, :])
-    ax_bar.set_xlim(0.0, 1.0)
-    ax_bar.set_ylim(-0.08, 1.12)
-    ax_bar.axis("off")
-
     legend_handles = [
         Line2D([0], [0], color="black", lw=1.65, label=r"$M^{\star}$ edge"),
         Line2D([0], [0], color="0.42", lw=1.45, linestyle=(0, (3.5, 1.8)), label=r"swapped edge"),
     ]
-    ax_bar.legend(
+    fig.legend(
         handles=legend_handles,
-        loc="upper center",
+        loc="center",
         ncol=2,
         frameon=False,
-        bbox_to_anchor=(0.5, 1.04),
-        fontsize=7.7,
+        bbox_to_anchor=(0.52, 0.485),
+        fontsize=7.3,
         handlelength=2.0,
         columnspacing=1.6,
     )
 
-    # Table rules & centered numeric columns
-    y_top_rule = 0.80
-    y_hdr = 0.67
-    y_mid_rule = 0.55
-    y_rows = [0.43, 0.23, 0.03]
-    y_bot_rule = -0.07
+    ax_bar = fig.add_subplot(gs[1, :])
+    pos_box = ax_bar.get_position()
+    ax_bar.set_position([pos_box.x0 + 0.23, pos_box.y0 + 0.03, pos_box.width - 0.25, pos_box.height - 0.12])
 
-    x_name = 0.02
-    x_gap = 0.39
-    x_vq = 0.53
-    x_kl = 0.68
-    bar_x0 = 0.79
-    bar_max_w = 0.185
-
-    ax_bar.plot([0.01, 0.99], [y_top_rule, y_top_rule], color="black", lw=0.8)
-    ax_bar.text(x_name, y_hdr, "Competitor", ha="left", va="center", fontsize=7.5, fontweight="bold")
-    ax_bar.text(x_gap, y_hdr, r"Gap $\Delta$", ha="center", va="center", fontsize=7.5, fontweight="bold")
-    ax_bar.text(x_vq, y_hdr, r"$V(q)$", ha="center", va="center", fontsize=7.5, fontweight="bold")
-    ax_bar.text(x_kl, y_hdr, "KL cost", ha="center", va="center", fontsize=7.5, fontweight="bold")
-    ax_bar.text(bar_x0 + bar_max_w / 2, y_hdr, "smaller = harder", ha="center", va="center", fontsize=6.7, style="italic", color="0.25")
-    ax_bar.plot([0.01, 0.99], [y_mid_rule, y_mid_rule], color="black", lw=0.5)
-
-    # Highlight winning hardest row (Flip C1 only)
-    row_hl = FancyBboxPatch(
-        (0.01, 0.335),
-        0.98,
-        0.19,
-        boxstyle="square,pad=0.0",
-        facecolor="0.92",
-        edgecolor="none",
-        zorder=0,
-    )
-    ax_bar.add_patch(row_hl)
-
-    rows = [
-        (r"Flip $C_1$ only", r"$1$", r"$8$", r"$\mathbf{1/16}$", 1 / 16, True),
-        (r"Flip $C_1$ & $C_2$", r"$4$", r"$16$", r"$1/2$", 1 / 2, False),
-        (r"Flip $C_2$ only", r"$3$", r"$8$", r"$9/16$", 9 / 16, False),
+    labels = [r"Flip $C_1$ only", r"Flip $C_1$ & $C_2$", r"Flip $C_2$ only"]
+    values = [1 / 16, 1 / 2, 9 / 16]
+    annots = [
+        r"$\mathbf{1/16}$ ($\Delta{=}1, V{=}8$; hardest)",
+        r"$1/2$ ($\Delta{=}4, V{=}16$)",
+        r"$9/16$ ($\Delta{=}3, V{=}8$)",
     ]
-    max_kl = 9 / 16
+    colors = ["0.08", "0.62", "0.62"]
+    edges = ["black", "0.38", "0.38"]
 
-    for y_r, (name, gap, vq, kl_txt, kl_val, is_min) in zip(y_rows, rows):
-        weight = "bold" if is_min else "normal"
-        ax_bar.text(x_name, y_r, name, ha="left", va="center", fontsize=7.5, fontweight=weight)
-        ax_bar.text(x_gap, y_r, gap, ha="center", va="center", fontsize=7.5, fontweight=weight)
-        ax_bar.text(x_vq, y_r, vq, ha="center", va="center", fontsize=7.5, fontweight=weight)
-        ax_bar.text(x_kl, y_r, kl_txt, ha="center", va="center", fontsize=7.5, fontweight=weight)
-        w = bar_max_w * (kl_val / max_kl)
-        rect = FancyBboxPatch(
-            (bar_x0, y_r - 0.042),
-            w,
-            0.084,
-            boxstyle="square,pad=0.0",
-            facecolor="black" if is_min else "0.62",
-            edgecolor="black" if is_min else "0.42",
-            lw=0.5,
-            zorder=2,
+    y_pos = np.arange(len(labels))
+    ax_bar.barh(y_pos, values, height=0.52, color=colors, edgecolor=edges, linewidth=0.6, zorder=3)
+    ax_bar.set_yticks(y_pos)
+    ax_bar.set_yticklabels(labels, fontsize=7.3)
+    ax_bar.set_ylim(2.50, -0.55)
+    for tick_lbl, is_first in zip(ax_bar.get_yticklabels(), [True, False, False]):
+        if is_first:
+            tick_lbl.set_fontweight("bold")
+
+    ax_bar.set_xlim(0.0, 1.0)
+    ax_bar.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax_bar.set_xticklabels(["0", "0.2", "0.4", "0.6", "0.8", "1.0"], fontsize=6.9)
+    ax_bar.tick_params(axis="x", length=2.4, width=0.6, pad=1.5)
+    ax_bar.tick_params(axis="y", length=0, pad=4)
+    ax_bar.grid(axis="x", linestyle=":", linewidth=0.5, color="0.80", zorder=0)
+
+    ax_bar.spines["top"].set_visible(False)
+    ax_bar.spines["right"].set_visible(False)
+    ax_bar.spines["left"].set_linewidth(0.7)
+    ax_bar.spines["bottom"].set_linewidth(0.7)
+
+    for yp, val, txt, is_min in zip(y_pos, values, annots, [True, False, False]):
+        ax_bar.text(
+            val + 0.02,
+            yp,
+            txt,
+            va="center",
+            ha="left",
+            fontsize=7.0,
+            color="black" if is_min else "0.18",
         )
-        ax_bar.add_patch(rect)
 
-    ax_bar.plot([0.01, 0.99], [y_bot_rule, y_bot_rule], color="black", lw=0.8)
+    fig.text(
+        0.50,
+        0.370,
+        r"(d) Gaussian KL cost $\Delta^2 / (2 V(q))$ (smaller = harder)",
+        ha="center",
+        va="bottom",
+        fontsize=7.8,
+        fontweight="bold",
+    )
 
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.94, bottom=0.02)
     out_pdf = OUT_DIR / "fig1_conceptual.pdf"
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.03)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
-    import shutil, subprocess
+
     if shutil.which("gs"):
         tmp_pdf = out_pdf.with_suffix(".outlined.pdf")
         subprocess.run(
